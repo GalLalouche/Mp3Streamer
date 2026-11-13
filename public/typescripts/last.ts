@@ -56,7 +56,8 @@ function updateAlbums(albums: Album[]): void {
   }
   const firstAlbum = albums[0]
   isQueueNonEmpty = true
-  const extra = albums.length > 1 ? ` (+ ${albums.length - 1} more)` : ""
+  const extraLength = albums.length - 1
+  const extra = albums.length > 1 ? ` (+ ${extraLength} more)` : ""
   const formatAlbum = (album: Album) => `${album.artistName}: ${album.title}`
   const text = `${icon(ADD)} ${icon(SKIP)} ${formatAlbum(firstAlbum)}${extra}`
   console.log(`Updating last album: '${text}'`)
@@ -65,7 +66,8 @@ function updateAlbums(albums: Album[]): void {
   albumElement.find(".fa-" + SKIP).on("click", (() => skip())).custom_tooltip("Drop from queue (do not add to playlist)")
   if (albumElement.custom_overflown() || extra.custom_nonEmpty()) {
     const formatted = albums.map(formatAlbum)
-    const extraOverflowText = albums.length > 1 ? ` (+ ${formatted.slice(1).join(", ")})` : ""
+    const maybeCount = extraLength > 1 ? `${extraLength} more;` : ""
+    const extraOverflowText = albums.length > 1 ? ` (+${maybeCount} ${formatted.slice(1).join(", ")})` : ""
     albumElement.custom_tooltip(`${formatted[0]}${extraOverflowText}`)
   }
 }
