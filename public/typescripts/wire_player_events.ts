@@ -7,8 +7,8 @@ import {Player} from "./player.js"
 import {Volume} from "./volume.js"
 
 export function wire(player: Player) {
-  Events.listen(PlayerControls, (control: PlayerControl) => {
-    match(control)
+  Events.listen(PlayerControls, async (control: PlayerControl) => {
+    await match(control)
       .with("play", () => player.playCurrentSong())
       .with("stop", () => player.stop())
       .with("pause", () => player.pause())
@@ -23,7 +23,7 @@ export function wire(player: Player) {
       .with(P.instanceOf(Song), async s => {
         const wasPlaying = player.isPaused().isFalse() || player.hasEnded()
         await Local.maybeDownloadLocally(s)
-        player.load(s)
+        await player.load(s)
         if (wasPlaying)
           await player.playCurrentSong()
       })

@@ -5,11 +5,11 @@ export class Deferred<T> {
     this.rej = rej
   })
 
-  private res!: (value: T | PromiseLike<T>) => void
+  private res!: (value: MaybePromise<T>) => void
   private rej!: (reason?: unknown) => void
   private isClosed: boolean = false
 
-  resolve(value: T | PromiseLike<T>): void {
+  resolve(value: MaybePromise<T>): void {
     this.close()
     this.res(value)
   }

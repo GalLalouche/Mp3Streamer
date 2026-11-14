@@ -1,4 +1,5 @@
 import {Duration, Percentage} from "./common_types.js"
+import {Deferred} from "./deferred.js"
 import {PlayerEvent, TimeUpdate} from "./events.js"
 import {Song} from "./media.js"
 import {Player, PlayerEventListener} from "./player.js"
@@ -31,11 +32,14 @@ export class HtmlPlayer extends Player {
   override currentTime(): Duration {return Duration.fromSeconds(this.html.currentTime)}
   override duration(): Duration {return Duration.fromSeconds(this.html.duration)}
   override isPaused(): boolean {return this.html.paused}
-  override load(song: Song): void {
+  override load(song: Song): Promise<void> {
     const path = song.offlineUrl ?? song.path
     assertDefined(path)
+    const deferred = new Deferred<void>()
+    this.html.addEventListener("loadedmetadata", () => deferred.resolve(), {once: true});
     this.html.src = path
     this.publish(song)
+    return deferred.promise
   }
   override pause(): void {this.html.pause()}
   override percentageOfSongPlayed(): Percentage {

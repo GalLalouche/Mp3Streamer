@@ -14,8 +14,8 @@ export function makePlayer(): Player {
     override currentTime(): Duration {return player.currentTime()}
     override getVolume(): Volume {return volume.replayGainAdjustedVolume()}
     override isPaused(): boolean {return player.isPaused()}
-    override load(song: Song): void {
-      player.load(song)
+    override async load(song: Song): Promise<void> {
+      await player.load(song)
       player.setVolume(volume.setPeak(song.trackGain))
     }
     override percentageOfSongPlayed(): Percentage {return player.percentageOfSongPlayed()}

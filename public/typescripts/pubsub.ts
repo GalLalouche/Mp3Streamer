@@ -28,9 +28,9 @@ export interface Unsubscribe {
 
 /** A generic PubSub, supporting multiple topics and multiple listeners per topic. */
 export class PubSub {
-  private readonly listeners = new Map<symbol, Set<(value: any) => void>>()
+  private readonly listeners = new Map<symbol, Set<(value: any) => MaybePromise<void>>>()
 
-  listen<T>(topic: Topic<T>, f: (t: T) => void): Unsubscribe {
+  listen<T>(topic: Topic<T>, f: (t: T) => MaybePromise<void>): Unsubscribe {
     if (not(this.listeners.has(topic.key)))
       this.listeners.set(topic.key, new Set())
     const bucket = this.listeners.custom_get_or_throw(topic.key)
@@ -38,14 +38,14 @@ export class PubSub {
     return {unsubscribe: () => bucket.delete(f)}
   }
 
-  unlisten<T>(topic: Topic<T>, f: (t: T) => void): void {
+  unlisten<T>(topic: Topic<T>, f: (t: T) => MaybePromise<void>): void {
     this.listeners.get(topic.key)?.delete(f)
   }
 
-  publish<T>(topic: Topic<T>, value: NoInfer<T>): void {
-    for (const f of this.listeners.get(topic.key) ?? []) {
-      f(value)
-    }
+  /** Returns a promise that is resolved when all listeners have finished processing the event. */
+  async publish<T>(topic: Topic<T>, value: NoInfer<T>): Promise<void> {
+    const topicListeners = Array.from(this.listeners.get(topic.key) ?? [])
+    return Promise.all(topicListeners.map(f => f(value))).void()
   }
 }
 

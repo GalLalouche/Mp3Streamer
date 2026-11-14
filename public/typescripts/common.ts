@@ -256,7 +256,9 @@ async function waitForElem(selector: string): Promise<Element> {
   })
 }
 
-function confirmDialog(title: string, action: () => void | Promise<void>): void {
+type MaybePromise<T> = T | PromiseLike<T>
+
+function confirmDialog(title: string, action: () => MaybePromise<void>): void {
   $(`<div title="Really ${title}?">Are you sure?</div>`)
     .dialog({
       resizable: false,

@@ -8,9 +8,9 @@ export abstract class Playlist {
   }
   /** Returns the index of the *first* song added. */
   abstract add(song: Song | readonly Song[]): Promise<number>
-  abstract next(): void
+  abstract next(): Promise<void>
   abstract select(index: number): Promise<void>
-  abstract prev(): void
+  abstract prev(): Promise<void>
   abstract currentIndex(): number
   /** Throws on invalid index. */
   abstract getSong(index: number): Song

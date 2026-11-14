@@ -15,23 +15,23 @@ export function makePlaylist(): Playlist {
       const lastIndex = () => pl.length() - 1
       if (song instanceof Song) {
         await Local.maybeDownloadLocally(song)
-        pl.add(song, 'animate')
+        await pl.add(song, 'animate')
         return lastIndex()
       }
 
       let current: number | null = null
       for (const s of song) {
-        pl.add(s, 'instant')
+        await pl.add(s, 'instant')
         current = current ?? lastIndex()
       }
       return current ?? lastIndex()
     }
-    override next() {pl.next()}
-    override prev() {pl.previous()}
+    override next() {return pl.next()}
+    override prev() {return pl.previous()}
     override clear() {pl.setPlaylist([])}
     override async select(index: number): Promise<void> {
       await Local.maybeDownloadLocally(pl.getSong(index))
-      pl.select(index)
+      await pl.select(index)
     }
   }
 }

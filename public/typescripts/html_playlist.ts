@@ -34,7 +34,7 @@ export class HtmlPlaylist {
     this.refresh()
   }
 
-  add(song: Song, mode: 'animate' | 'instant'): void {
+  async add(song: Song, mode: 'animate' | 'instant'): Promise<void> {
     if (this.playlist.some(e => e.song.file === song.file)) {
       console.log(`Entry ${song.file} already exists in playlist; skipping`)
       return
@@ -53,16 +53,16 @@ export class HtmlPlaylist {
       })
 
     if (this.current === null)
-      this.select(0)
+      await this.select(0)
   }
 
   /** Returns true iff the *current* song was removed. */
-  removeItem(index: number, type: RemoveType): boolean {
+  async removeItem(index: number, type: RemoveType): Promise<boolean> {
     const willDeleteCurrent =
       index === this.currentIndex() ||
       (index < this.currentIndex() && type === "down") ||
       (index > this.currentIndex() && type === "up")
-    this.removeItemAux(index, match(type)
+    await this.removeItemAux(index, match(type)
       .returnType<RemoveFunction>()
       .with("x", () => () => $())
       .with("up", () => x => x.prev())
@@ -71,25 +71,25 @@ export class HtmlPlaylist {
     return willDeleteCurrent
   }
 
-  select(index: number): void {
+  async select(index: number): Promise<void> {
     if (this.current !== null && this.current === index)
       return
     this.current = index
     this.markCurrent()
     const song = this.getSong(this.current)
-    Events.publish(PlayerControls, song)
+    await Events.publish(PlayerControls, song)
   }
 
-  next(): void {
+  async next(): Promise<void> {
     // This can happen when next is invoked manually. In normal operation, the next song is
     // pre-loaded when the current song is about to end.
     require(this.current !== null && this.isLastSongPlaying().isFalse())
-    this.select(this.current + 1)
+    await this.select(this.current + 1)
   }
 
-  previous(): void {
+  async previous(): Promise<void> {
     if (this.current !== null && this.current > 0)
-      this.select(this.current - 1)
+      await this.select(this.current - 1)
   }
 
   // This works with elements instead of indices, since the indices shift on removal, but going
@@ -101,13 +101,13 @@ export class HtmlPlaylist {
     this.removing = true
     // The list is displayed in reverse order, i.e., the last playlist element is in the top of the <ul>.
     const playlistIndex = this.getDisplayedIndex(elem)
-    elem.slideUp(REMOVE_TIME, () => {
+    elem.slideUp(REMOVE_TIME, async () => {
       elem.remove()
       this.playlist.splice(playlistIndex, 1)
       if (this.playlist.custom_nonEmpty()) {
         if (playlistIndex === this.current)
           // Update current when current playing element was deleted.
-          this.select(playlistIndex < this.playlist.length ? this.current : this.playlist.length - 1)
+          await this.select(playlistIndex < this.playlist.length ? this.current : this.playlist.length - 1)
         else if (playlistIndex < this.currentIndex())
           this.current!--
       } else {
@@ -143,7 +143,7 @@ export class HtmlPlaylist {
     this.playlist.forEach(v => playlistUl.append(v.element))
   }
 
-  private removeItemAux(index: number, nextFunction: RemoveFunction): void {
+  private async removeItemAux(index: number, nextFunction: RemoveFunction): Promise<void> {
     const self = this
 
     function aux(current: JQuery<HTMLElement>): void {

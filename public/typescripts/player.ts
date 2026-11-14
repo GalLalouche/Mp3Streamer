@@ -6,7 +6,8 @@ import {Volume} from "./volume.js"
 export type PlayerEventListener = (pe: PlayerEvent) => void
 
 export abstract class Player {
-  abstract load(song: Song): void
+  /** Returns a promise that resolves when the song and its metadata has finished loading. */
+  abstract load(song: Song): Promise<void>
   abstract playCurrentSong(): Promise<void>
   abstract stop(): void
   /** Does not unpause. */

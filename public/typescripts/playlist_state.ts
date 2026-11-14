@@ -7,9 +7,11 @@
 import './jquery_common_xhr.js'
 import * as API from "./api.js"
 import {Duration} from "./common_types.js"
+import {Events, PlayerControls, Seek} from "./events.js"
 import {gplayer, gplaylist} from "./globals.js"
 import {isMuted} from "./initialization.js"
 import {Song} from "./media.js"
+import {updatePosition} from "./player_gui.js"
 import * as Poster from "./poster.js"
 import {Volume} from "./volume.js"
 
@@ -86,8 +88,9 @@ $(function () {
     gplayer.stop()
     await gplaylist.setPlaylist(state.songs, false)
     await gplaylist.select(state.currentIndex)
-    gplayer.skipTo(state.duration)
-    gplayer.setVolume(state.volume)
+    updatePosition({current: state.duration, total: gplayer.duration()})
+    await Events.publish(PlayerControls, new Seek(state.duration.ratio(gplayer.duration())))
+    Events.publish(PlayerControls, state.volume)
     // gplayer.playCurrentSong()
   }
 
