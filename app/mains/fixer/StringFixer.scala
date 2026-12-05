@@ -89,10 +89,10 @@ class StringFixer @Inject() (detectLanguage: DetectLanguage) {
     val word = asciiNormalize(unnormalizedWord)
     lazy val lowerCase = word.toLowerCase
     if (forceCapitalization.isFalse && lowerCaseSet(lowerCase)) lowerCase
+    else if (word.matches(RomanPattern) || word.matches(RomanDoublePattern)) word.toUpperCase
     else if (word.matches(MixedCapsPattern)) word // mixed caps
-    else if (word.head.isDigit) lowerCase // 1st, 2nd, etc.
+    else if (word.head.isDigit && word.exists(_.isDigit.isFalse)) lowerCase // 1st, 2nd, etc.
     else if (word.equalsIgnoreCase("i")) word.toUpperCase
-    else if (word.matches(RomanPattern)) word.toUpperCase
     else if (word.matches(DottedAcronymPattern)) word.toUpperCase // A.B.C. pattern
     else pascalCaseWord(word)
   }
@@ -200,6 +200,7 @@ object StringFixer {
 
   // At least 3 to avoid uppercasing Italian propositions like "di" or "mi"
   private val RomanPattern = Pattern.compile("[IVXMLivxml]{3,}")
+  private val RomanDoublePattern = Pattern.compile("([IVXML])\\1", Pattern.CASE_INSENSITIVE)
   private val MixedCapsPattern = Pattern.compile(".*[A-Z].*")
   private val DottedAcronymPattern = Pattern.compile("(\\w\\.)+")
   private val ConjunctiveN = Pattern.compile(" '?[Nn]'")

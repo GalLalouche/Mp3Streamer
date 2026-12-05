@@ -75,6 +75,9 @@ class StringFixerTest extends AnyFreeSpec with AuxSpecs {
   }
   "Roman numerals" in {
     verifyEmptyFix("MMXVI")
+    verifyEmptyFix("II")
+    verifyFix("Ii", "II")
+    verifyFix("ii", "II")
     verifyFix("il libro di Maria", "Il Libro di Maria")
     verifyFix("mmxvi", "MMXVI")
   }
