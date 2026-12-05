@@ -12,7 +12,7 @@ export function makePlayer(): Player {
 
   const result = new class extends Player {
     override currentTime(): Duration {return player.currentTime()}
-    override getVolume(): Volume {return volume.replayGainAdjustedVolume()}
+    override getVolume(): Volume {return volume.getGuiVolume()}
     override isPaused(): boolean {return player.isPaused()}
     override async load(song: Song): Promise<void> {
       await player.load(song)
@@ -62,13 +62,16 @@ export function makePlayer(): Player {
 
 class ReplayGainAwareVolume {
   private static readonly DEFAULT_GAIN = -10.0
+  // Used so even if the GUI volume is set to 100%, the actual volume will be low to allow growth
+  // due to replay gain.
+  private static readonly VOLUME_COEFFICIENT = 0.4
 
-  // The volume that was preset by the user. Start at 20.0, so it could increase 5-fold.
-  private volumeBaseline: number = 20.0 // In 0 to 100 units, but can actually pass 100 before scaling.
+  // The volume that was preset by the user and is presented in the GUI.
+  private guiVolume: Percentage = Percentage.fromMax100(50)
   private currentGain: number = ReplayGainAwareVolume.DEFAULT_GAIN
 
   setManualVolume(v: Volume): Volume {
-    this.volumeBaseline = v.percentage().zeroToHundred() / this.calculateVolumeCoefficientFromGain()
+    this.guiVolume = v.percentage()
     return this.replayGainAdjustedVolume()
   }
   setPeak(trackGain: number): Volume {
@@ -76,8 +79,12 @@ class ReplayGainAwareVolume {
     return this.replayGainAdjustedVolume()
   }
   replayGainAdjustedVolume(): Volume {
-    const p = this.volumeBaseline * this.calculateVolumeCoefficientFromGain()
-    return new Volume(Percentage.fromMax100(Math.min(p, 100)))
+    const adjusted = this.guiVolume.zeroToHundred() * ReplayGainAwareVolume.VOLUME_COEFFICIENT
+    const afterGain = adjusted * this.calculateVolumeCoefficientFromGain()
+    return new Volume(Percentage.fromMax100(Math.min(afterGain, 100)))
+  }
+  getGuiVolume(): Volume {
+    return new Volume(this.guiVolume)
   }
 
   private calculateVolumeCoefficientFromGain(): number {return Math.pow(2, this.currentGain / 10.0)}
