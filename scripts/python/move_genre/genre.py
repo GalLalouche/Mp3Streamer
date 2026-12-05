@@ -26,6 +26,7 @@ class Genre(Enum):
   GLAM_ROCK = auto()
   GOTHIC_ROCK = auto()
   GRUNGE = auto()
+  HARDCORE = auto()
   HARD_ROCK = auto()
   HARD_ROCK_REVIVAL = auto()
   HEAVY_PROG = auto()
@@ -113,8 +114,6 @@ class Genre(Enum):
 
   def name(self) -> str:
     # Rock
-    if self == Genre.AOR:
-      return "AOR"
     if self == Genre.CROSS_OVER_PROG:
       return "Cross-over Prog"
     if self == Genre.HARD_ROCK:
@@ -136,6 +135,4 @@ class Genre(Enum):
       return "Black n' Roll"
     if self == Genre.NEO_PROG_METAL:
       return "Neo-Prog Metal"
-    if self == Genre.NWOBHM:
-      return "NWOBHM"
     return str(self).split('.')[1].replace('_', ' ').title()
