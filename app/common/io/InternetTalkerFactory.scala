@@ -11,7 +11,7 @@ import common.io.WSAliases._
  * first HTTP request made will use a different context (AsyncHttpClient's internal one) so this is
  * only applicable for any subsequent [[scala.util.concurrent.Future]] applications.
  */
-class InternetTalkerFactory @Inject() (wsClientProver: Provider[WSClient]) {
+class InternetTalkerFactory @Inject() (wsClientProver: Provider[WSClient], ph: PropertiesHelper) {
   def withExecutionContext(ec: ExecutionContext): InternetTalker =
-    new InternetTalker(wsClientProver, ec)
+    new InternetTalker(wsClientProver, ph, ec)
 }

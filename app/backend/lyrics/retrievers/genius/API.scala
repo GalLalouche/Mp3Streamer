@@ -1,7 +1,5 @@
 package backend.lyrics.retrievers.genius
 
-import java.net.HttpURLConnection
-
 import backend.FutureOption
 import backend.lyrics.retrievers.genius.API._
 import backend.recon.StringReconScorer
@@ -9,14 +7,14 @@ import com.google.common.annotations.VisibleForTesting
 import com.google.inject.Inject
 import io.lemonlabs.uri.Url
 import models.Song
-import play.api.libs.json.{JsObject, Json}
+import play.api.libs.json.JsObject
 
 import scala.concurrent.ExecutionContext
 
 import cats.data.OptionT
 
 import common.io.InternetTalker
-import common.rich.RichT._
+import common.io.RichWSResponse._
 
 private class API @Inject() (
     @AccessToken accessToken: String,
@@ -29,13 +27,9 @@ private class API @Inject() (
   def getLyricUrl(song: Song): FutureOption[Url] = OptionT {
     val query = (split(song.artistName) ++ split(song.title)).mkString("+")
     it.get(Url.parse(s"https://api.genius.com/search?access_token=$accessToken&q=$query"))
-      .map(e =>
-        if (e.status != HttpURLConnection.HTTP_OK) {
-          scribe.info(s"Got status code <${e.status}> from genius\nMessage body\n: ${e.body}")
-          None
-        } else
-          Json.parse(e.body).as[JsObject].|>(parse(song, _, scorer).map(Url.parse)),
-      )
+      .filterOk
+      .map(_.jsonObject)
+      .map(parse(song, _, scorer).map(Url.parse))
   }
 }
 

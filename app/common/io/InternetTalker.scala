@@ -9,13 +9,23 @@ import play.api.libs.ws.StandaloneWSRequest
 import scala.concurrent.{ExecutionContext, Future}
 import scala.concurrent.duration.Duration
 
+import cats.implicits.catsSyntaxApplyOps
+
 import common.io.RichWSResponse.richWSResponse
 import common.io.WSAliases._
 import common.rich.RichFuture._
 import common.rich.RichT._
 
 /** Things that talk to the outside world. Spo-o-o-o-ky IO! */
-final class InternetTalker @Inject() (wsClientProvider: Provider[WSClient], ec: ExecutionContext) {
+final class InternetTalker @Inject() (
+    wsClientProvider: Provider[WSClient],
+    ph: PropertiesHelper,
+    ec: ExecutionContext,
+) {
+  private val apiContact: String =
+    ph.get(getClass, "mail")
+      .map2(ph.get(getClass, "github"))((m, g) => s" ($m, $g)")
+      .getOrElse("")
   private implicit def iec: ExecutionContext = ec
 
   def useWs[T](f: Retriever[WSClient, T]): Future[T] = {
@@ -40,16 +50,20 @@ final class InternetTalker @Inject() (wsClientProvider: Provider[WSClient], ec: 
       .map(f)
   def downloadDocument(url: Url, decodeUtf: Boolean = false): Future[Document] =
     asBrowser(url, _.document(decodeUtf))
-  def get(url: Url): Future[WSResponse] = getAux(url)
+  def get(url: Url): Future[WSResponse] = getAux(url, s"Mp3Streamer$apiContact")
+
   def getAsBrowser(url: Url): Future[WSResponse] = getBrowserAux(url)
 
-  private def getAux(url: Url, f: StandaloneWSRequest => StandaloneWSRequest = identity) =
-    useWs(_.url(url.toStringPunycode) |> f |> (_.get()))
   private def getBrowserAux(url: Url, f: StandaloneWSRequest => StandaloneWSRequest = identity) =
-    getAux(url, f.compose(_.addHttpHeaders("user-agent" -> InternetTalker.AgentUrl)))
+    getAux(url, InternetTalker.BrowserAgent, f)
+  private def getAux(
+      url: Url,
+      userAgent: String,
+      f: StandaloneWSRequest => StandaloneWSRequest = identity,
+  ) = useWs(ws => f(ws.url(url.toStringPunycode)).addHttpHeaders("User-Agent" -> userAgent).get())
 }
 
 object InternetTalker {
-  private val AgentUrl =
+  private val BrowserAgent =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36"
 }

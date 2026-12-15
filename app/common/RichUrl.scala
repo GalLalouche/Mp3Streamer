@@ -31,7 +31,6 @@ object RichUrl {
       if (s.head == '/') addPathPartRaw(s.tail)
       else Url.parse(address + s.mapIf(address.last != '/').to("/" + _))
     }
-
   }
 
   object Unapplied {
